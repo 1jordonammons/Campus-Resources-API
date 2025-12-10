@@ -1,20 +1,17 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.PageResponse;
+import com.example.demo.dto.ResourceCreateDTO;
 import com.example.demo.dto.ResourceDTO;
 import com.example.demo.service.ResourceService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/resources")
 public class ResourcesController {
-
-    private static final Logger logger = LoggerFactory.getLogger(ResourcesController.class);
 
     private final ResourceService service;
 
@@ -22,27 +19,32 @@ public class ResourcesController {
         this.service = service;
     }
 
+    @PostMapping
+    public ResponseEntity<ResourceDTO> create(@Valid @RequestBody ResourceCreateDTO dto) {
+        return new ResponseEntity<>(service.create(dto), HttpStatus.CREATED);
+    }
+
     @GetMapping
-    public ResponseEntity<List<ResourceDTO>> listResources(
-            @RequestParam(name = "category", required = false) String category,
-            @RequestParam(name = "q", required = false) String q
-    ) {
-        Optional<String> categoryOpt = Optional.ofNullable(category);
-        Optional<String> qOpt = Optional.ofNullable(q);
-
-        logger.info("GET /api/resources called with category={}, q={}",
-                categoryOpt.orElse(null), qOpt.orElse(null));
-
-        List<ResourceDTO> resources = service.getResources(categoryOpt, qOpt);
-        return ResponseEntity.ok(resources);
+    public ResponseEntity<PageResponse<ResourceDTO>> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "name") String sort) {
+        return ResponseEntity.ok(service.getAll(page, size, sort));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ResourceDTO> getResourceById(@PathVariable String id) {
-        logger.info("GET /api/resources/{} called", id);
+    public ResponseEntity<ResourceDTO> getOne(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getById(id));
+    }
 
-        return service.getResourceById(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    @PutMapping("/{id}")
+    public ResponseEntity<ResourceDTO> update(@PathVariable Long id, @Valid @RequestBody ResourceCreateDTO dto) {
+        return ResponseEntity.ok(service.update(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

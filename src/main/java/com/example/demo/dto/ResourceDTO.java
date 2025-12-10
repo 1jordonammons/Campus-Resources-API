@@ -1,13 +1,21 @@
 package com.example.demo.dto;
 
-import java.util.List;
+public class ResourceDTO {
+    private Long id;
+    private String name;
+    private CategoryDTO category;
+    private LocationDTO location;
 
-public record ResourceDTO(
-        String id,
-        String name,
-        String category,
-        String location,
-        String url,
-        List<String> tags
-) {
+    public ResourceDTO(Long id, String name, CategoryDTO category, LocationDTO location) {
+        this.id = id;
+        this.name = name;
+        this.category = category;
+        this.location = location;
+    }
+
+    // Getters only for response
+    public Long getId() { return id; }
+    public String getName() { return name; }
+    public CategoryDTO getCategory() { return category; }
+    public LocationDTO getLocation() { return location; }
 }
